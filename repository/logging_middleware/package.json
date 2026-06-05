@@ -1,0 +1,9 @@
+{
+  "name": "notification-logging-middleware",
+  "version": "1.0.0",
+  "private": true,
+  "main": "logger.js",
+  "dependencies": {
+    "axios": "^1.6.0"
+  }
+}

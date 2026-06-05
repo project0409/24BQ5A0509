@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Service API Generator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+    
+    <!-- React & Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        :root {
+            --bg-page: #0f1319;
+            --bg-dark-card: #151b26;
+            --border-dark: #242d3d;
+            --accent-cyan: #00e5ff;
+            --font-sans: 'Outfit', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: #f0f4f8;
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-layout {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            min-height: 100vh;
+        }
+
+        /* --- LEFT FORM PANEL (DARK DEVELOPER SUITE STYLE) --- */
+        .left-panel {
+            background-color: var(--bg-dark-card);
+            border-right: 1px solid var(--border-dark);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: 100vh;
+            position: fixed;
+            width: 450px;
+            overflow-y: auto;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--border-dark);
+            padding-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #a855f7, var(--accent-cyan));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            font-size: 0.7rem;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* TABS */
+        .tab-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .tab-btn {
+            background: #1e2638;
+            border: 1px solid transparent;
+            color: #94a3b8;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: white;
+            border-color: var(--border-dark);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, rgba(0, 229, 255, 0.15), transparent);
+            color: var(--accent-cyan);
+            border-left: 3px solid var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        /* FORMS */
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            background-color: #0c1017;
+            border: 1px solid var(--border-dark);
+            color: white;
+            padding: 0.65rem 0.85rem;
+            border-radius: 6px;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #a855f7, var(--accent-cyan));
+            color: #0f1319;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
+        }
+
+        /* --- RIGHT PREVIEW PANEL (WHITE ASSIGNMENT SHEET STYLE) --- */
+        .right-panel {
+            margin-left: 450px;
+            padding: 3rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            background-color: #121822;
+        }
+
+        /* Skeuomorphic Paper container */
+        .assignment-sheet {
+            background: #ffffff;
+            color: #000000;
+            width: 100%;
+            max-width: 820px;
+            padding: 50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            font-family: Arial, Helvetica, sans-serif;
+            position: relative;
+            min-height: 700px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .doc-section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #000000;
+        }
+
+        .doc-url-box {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 12px 16px;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            margin-bottom: 30px;
+            color: #000000;
+            word-break: break-all;
+        }
+
+        .doc-body-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #000000;
+        }
+
+        .doc-json-box {
+            background: #fafafa;
+            padding: 20px;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.5;
+            color: #000000;
+            margin-bottom: 30px;
+        }
+
+        .json-bracket {
+            color: #000000;
+        }
+
+        .json-key {
+            color: #000000;
+        }
+
+        .json-string {
+            color: #c00000; /* Red values exactly like image */
+            font-weight: 500;
+        }
+
+        .json-number {
+            color: #000000;
+        }
+
+        .json-boolean {
+            color: #000000;
+        }
+
+        /* Divider and Footer styling from image */
+        .doc-divider {
+            border: 0;
+            border-top: 1px solid #cccccc;
+            margin-top: 40px;
+            margin-bottom: 15px;
+        }
+
+        .doc-footer {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .doc-footer-company {
+            font-size: 15px;
+            font-weight: 500;
+            color: #777777;
+            margin-bottom: 4px;
+        }
+
+        .doc-footer-address {
+            font-size: 11px;
+            color: #999999;
+            line-height: 1.4;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .status-pill.idle { background: #e2e8f0; color: #475569; }
+        .status-pill.loading { background: #fef3c7; color: #d97706; }
+        .status-pill.success { background: #dcfce7; color: #15803d; }
+        .status-pill.error { background: #fee2e2; color: #b91c1c; }
+
+        @media (max-width: 1024px) {
+            .app-layout {
+                grid-template-columns: 1fr;
+            }
+            .left-panel {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-dark);
+            }
+            .right-panel {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const BASE_URL = 'http://4.224.186.213/evaluation-service';
+
+        function App() {
+            const [tab, setTab] = useState('register');
+            const [isMock, setIsMock] = useState(false);
+
+            // --- ALL STATE VARIABLES BLANK BY DEFAULT (NO PLACEHOLDERS) ---
+            const [reg, setReg] = useState({
+                email: '', name: '', mobileNo: '', githubUsername: '', rollNo: '', accessCode: ''
+            });
+
+            const [auth, setAuth] = useState({
+                email: '', name: '', rollNo: '', accessCode: '', clientID: '', clientSecret: ''
+            });
+
+            const [log, setLog] = useState({
+                stack: 'backend', level: 'info', package: 'controller', message: ''
+            });
+
+            // LocalStorage Credentials Vault
+            const [vault, setVault] = useState({
+                clientID: localStorage.getItem('clientID') || '',
+                clientSecret: localStorage.getItem('clientSecret') || '',
+                token: localStorage.getItem('token') || ''
+            });
+
+            const [apiStatus, setApiStatus] = useState('idle'); // idle, loading, success, error
+            const [rawResponse, setRawResponse] = useState(null);
+
+            // Auto-fill clientID and clientSecret from registration vault
+            useEffect(() => {
+                setAuth(prev => ({
+                    ...prev,
+                    clientID: vault.clientID,
+                    clientSecret: vault.clientSecret
+                }));
+            }, [vault]);
+
+            const clearVault = () => {
+                localStorage.removeItem('clientID');
+                localStorage.removeItem('clientSecret');
+                localStorage.removeItem('token');
+                setVault({ clientID: '', clientSecret: '', token: '' });
+                setRawResponse(null);
+                setApiStatus('idle');
+            };
+
+            // Custom JSON colorizer for red string values exactly matching user request image
+            const renderColoredJSON = (data) => {
+                if (!data) return '';
+                const jsonStr = JSON.stringify(data, null, 4);
+                
+                // Regex matches keys, string values, numbers, and booleans
+                const elements = jsonStr.split(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/);
+                
+                return elements.map((part, index) => {
+                    if (!part) return null;
+                    
+                    if (part.startsWith('"')) {
+                        if (part.endsWith(':')) {
+                            // JSON Key
+                            return <span key={index} className="json-key">{part}</span>;
+                        } else {
+                            // JSON String Value -> colored Red
+                            return <span key={index} className="json-string">{part}</span>;
+                        }
+                    } else if (part === 'true' || part === 'false') {
+                        return <span key={index} className="json-boolean">{part}</span>;
+                    } else if (!isNaN(part) && part.trim() !== '') {
+                        return <span key={index} className="json-number">{part}</span>;
+                    } else {
+                        return <span key={index} className="json-bracket">{part}</span>;
+                    }
+                });
+            };
+
+            const handleRegister = async (e) => {
+                e.preventDefault();
+                setApiStatus('loading');
+                setRawResponse(null);
+
+                if (isMock) {
+                    setTimeout(() => {
+                        const mockID = 'd9cbb699-' + Math.random().toString(36).substr(2, 4) + '-44a5-8d59-8b1befa816da';
+                        const mockSec = 'tVJaaRBSeXCR' + Math.random().toString(36).substr(2, 4).toUpperCase();
+                        const mockRes = {
+                            email: reg.email,
+                            name: reg.name,
+                            rollNo: reg.rollNo,
+                            accessCode: reg.accessCode,
+                            clientID: mockID,
+                            clientSecret: mockSec
+                        };
+                        localStorage.setItem('clientID', mockID);
+                        localStorage.setItem('clientSecret', mockSec);
+                        setVault(prev => ({ ...prev, clientID: mockID, clientSecret: mockSec }));
+                        setRawResponse(mockRes);
+                        setApiStatus('success');
+                    }, 600);
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`${BASE_URL}/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(reg)
+                    });
+                    const data = await res.json();
+                    setRawResponse(data);
+                    if (res.ok) {
+                        localStorage.setItem('clientID', data.clientID);
+                        localStorage.setItem('clientSecret', data.clientSecret);
+                        setVault(prev => ({ ...prev, clientID: data.clientID, clientSecret: data.clientSecret }));
+                        setApiStatus('success');
+                    } else {
+                        setApiStatus('error');
+                    }
+                } catch (err) {
+                    setApiStatus('error');
+                    setRawResponse({ error: err.message, note: 'Failed to fetch. Check connection or toggle Simulated Mode.' });
+                }
+            };
+
+            const handleAuth = async (e) => {
+                e.preventDefault();
+                setApiStatus('loading');
+                setRawResponse(null);
+
+                if (isMock) {
+                    setTimeout(() => {
+                        const mockToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' + Math.random().toString(36).substr(2, 30);
+                        const mockRes = {
+                            token_type: 'Bearer',
+                            access_token: mockToken,
+                            expires_in: 1743574344
+                        };
+                        localStorage.setItem('token', mockToken);
+                        setVault(prev => ({ ...prev, token: mockToken }));
+                        setRawResponse(mockRes);
+                        setApiStatus('success');
+                    }, 600);
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`${BASE_URL}/auth`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(auth)
+                    });
+                    const data = await res.json();
+                    setRawResponse(data);
+                    if (res.ok && data.access_token) {
+                        localStorage.setItem('token', data.access_token);
+                        setVault(prev => ({ ...prev, token: data.access_token }));
+                        setApiStatus('success');
+                    } else {
+                        setApiStatus('error');
+                    }
+                } catch (err) {
+                    setApiStatus('error');
+                    setRawResponse({ error: err.message });
+                }
+            };
+
+            const handleLog = async (e) => {
+                e.preventDefault();
+                setApiStatus('loading');
+                setRawResponse(null);
+
+                if (isMock) {
+                    setTimeout(() => {
+                        setRawResponse({ logged: true, simulated: true, payload: log });
+                        setApiStatus('success');
+                    }, 500);
+                    return;
+                }
+
+                if (!vault.token) {
+                    setApiStatus('error');
+                    setRawResponse({ error: 'Unauthorized', message: 'JWT token missing from vault. Authenticate first.' });
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`${BASE_URL}/logs`, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${vault.token}`
+                        },
+                        body: JSON.stringify(log)
+                    });
+                    const text = await res.text();
+                    let data = {};
+                    try { data = JSON.parse(text); } catch { data = { rawResponse: text }; }
+                    setRawResponse(data);
+                    setApiStatus(res.ok ? 'success' : 'error');
+                } catch (err) {
+                    setApiStatus('error');
+                    setRawResponse({ error: err.message });
+                }
+            };
+
+            return (
+                <div className="app-layout">
+                    {/* --- LEFT FORM INTERFACE --- */}
+                    <div className="left-panel">
+                        <div className="logo-area">
+                            <div className="logo-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="white" width="18">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div className="logo-text">
+                                <h1>API Console</h1>
+                                <p>Afford Tech Suite</p>
+                            </div>
+                        </div>
+
+                        {/* Navigation Tabs */}
+                        <div className="tab-menu">
+                            <button className={`tab-btn ${tab === 'register' ? 'active' : ''}`} onClick={() => { setTab('register'); setRawResponse(null); setApiStatus('idle'); }}>
+                                1. Registration API
+                            </button>
+                            <button className={`tab-btn ${tab === 'auth' ? 'active' : ''}`} onClick={() => { setTab('auth'); setRawResponse(null); setApiStatus('idle'); }}>
+                                2. Authentication API
+                            </button>
+                            <button className={`tab-btn ${tab === 'log' ? 'active' : ''}`} onClick={() => { setTab('log'); setRawResponse(null); setApiStatus('idle'); }}>
+                                3. Logger API
+                            </button>
+                        </div>
+
+                        {/* Connection Mode Controls */}
+                        <div style={{ background: '#1c2438', padding: '12px 15px', borderRadius: '6px', fontSize: '0.85rem' }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                                <input type="checkbox" checked={isMock} onChange={(e) => setIsMock(e.target.checked)} />
+                                Toggle Simulated Connection
+                            </label>
+                            <span style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px' }}>
+                                {isMock ? 'Mock Connection Active (Offline Safe)' : 'Connecting to REST IP: 4.224.186.213'}
+                            </span>
+                        </div>
+
+                        {/* Registration Form */}
+                        {tab === 'register' && (
+                            <form onSubmit={handleRegister} className="form-section" autoComplete="new-password">
+                                <div className="form-group">
+                                    <label>Full Name</label>
+                                    <input type="text" autoComplete="new-password" value={reg.name} onChange={e => setReg({...reg, name: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>College Email ID</label>
+                                    <input type="email" autoComplete="new-password" value={reg.email} onChange={e => setReg({...reg, email: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Roll Number</label>
+                                    <input type="text" autoComplete="new-password" value={reg.rollNo} onChange={e => setReg({...reg, rollNo: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Mobile Number</label>
+                                    <input type="text" autoComplete="new-password" value={reg.mobileNo} onChange={e => setReg({...reg, mobileNo: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>GitHub Username</label>
+                                    <input type="text" autoComplete="new-password" value={reg.githubUsername} onChange={e => setReg({...reg, githubUsername: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Access Code</label>
+                                    <input type="text" autoComplete="new-password" value={reg.accessCode} onChange={e => setReg({...reg, accessCode: e.target.value})} required />
+                                </div>
+                                <button type="submit" className="submit-btn">Register Credentials</button>
+                            </form>
+                        )}
+
+                        {/* Authentication Form */}
+                        {tab === 'auth' && (
+                            <form onSubmit={handleAuth} className="form-section" autoComplete="new-password">
+                                <div className="form-group">
+                                    <label>Email ID</label>
+                                    <input type="email" autoComplete="new-password" value={auth.email} onChange={e => setAuth({...auth, email: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Name</label>
+                                    <input type="text" autoComplete="new-password" value={auth.name} onChange={e => setAuth({...auth, name: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Roll Number</label>
+                                    <input type="text" autoComplete="new-password" value={auth.rollNo} onChange={e => setAuth({...auth, rollNo: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Access Code</label>
+                                    <input type="text" autoComplete="new-password" value={auth.accessCode} onChange={e => setAuth({...auth, accessCode: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Client ID</label>
+                                    <input type="text" autoComplete="new-password" placeholder="Enter Client ID" value={auth.clientID} onChange={e => setAuth({...auth, clientID: e.target.value})} required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Client Secret</label>
+                                    <input type="text" autoComplete="new-password" placeholder="Enter Client Secret" value={auth.clientSecret} onChange={e => setAuth({...auth, clientSecret: e.target.value})} required />
+                                </div>
+                                <button type="submit" className="submit-btn">Request Auth Token</button>
+                            </form>
+                        )}
+
+                        {/* Logger Form */}
+                        {tab === 'log' && (
+                            <form onSubmit={handleLog} className="form-section" autoComplete="new-password">
+                                <div className="form-group">
+                                    <label>Stack</label>
+                                    <select value={log.stack} onChange={e => setLog({...log, stack: e.target.value})}>
+                                        <option value="backend">backend</option>
+                                        <option value="frontend">frontend</option>
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label>Level</label>
+                                    <select value={log.level} onChange={e => setLog({...log, level: e.target.value})}>
+                                        <option value="debug">debug</option>
+                                        <option value="info">info</option>
+                                        <option value="warn">warn</option>
+                                        <option value="error">error</option>
+                                        <option value="fatal">fatal</option>
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label>Package</label>
+                                    <select value={log.package} onChange={e => setLog({...log, package: e.target.value})}>
+                                        <option value="cache">cache</option>
+                                        <option value="controller">controller</option>
+                                        <option value="cron_job">cron_job</option>
+                                        <option value="db">db</option>
+                                        <option value="domain">domain</option>
+                                        <option value="handler">handler</option>
+                                        <option value="middleware">middleware</option>
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label>Message</label>
+                                    <textarea autoComplete="new-password" placeholder="Write custom log message..." value={log.message} onChange={e => setLog({...log, message: e.target.value})} required />
+                                </div>
+                                <button type="submit" className="submit-btn">Submit Log Payload</button>
+                            </form>
+                        )}
+
+                        {/* Vault Status */}
+                        <div style={{ borderTop: '1px solid var(--border-dark)', paddingTop: '1.5rem', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={{ color: '#94a3b8' }}>ClientID Stored:</span>
+                                <span>{vault.clientID ? 'Yes' : 'No'}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={{ color: '#94a3b8' }}>Token Stored:</span>
+                                <span>{vault.token ? 'Yes' : 'No'}</span>
+                            </div>
+                            {vault.clientID && (
+                                <button onClick={clearVault} style={{ background: '#b91c1c', border: 'none', padding: '6px', color: '#fff', cursor: 'pointer', borderRadius: '4px', fontWeight: '600', marginTop: '5px' }}>
+                                    Clear Vault Stored Credentials
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* --- RIGHT SKEUOMORPHIC ASSIGNMENT DOCUMENT VIEW --- */}
+                    <div className="right-panel">
+                        <div className="assignment-sheet">
+                            <div>
+                                {/* Header Title matching the tab type */}
+                                <div className="doc-section-title">
+                                    {tab === 'register' && 'Registration API (POST)'}
+                                    {tab === 'auth' && 'Authorization Token API (POST)'}
+                                    {tab === 'log' && 'Logging Middleware API (POST)'}
+                                </div>
+
+                                {/* Endpoint URL block */}
+                                <div className="doc-url-box">
+                                    {tab === 'register' && 'http://4.224.186.213/evaluation-service/register'}
+                                    {tab === 'auth' && 'http://4.224.186.213/evaluation-service/auth'}
+                                    {tab === 'log' && 'http://4.224.186.213/evaluation-service/logs'}
+                                </div>
+
+                                {/* Request Payload JSON Section */}
+                                <div className="doc-body-title">Request Body</div>
+                                <div className="doc-json-box">
+                                    {tab === 'register' && renderColoredJSON(reg)}
+                                    {tab === 'auth' && renderColoredJSON(auth)}
+                                    {tab === 'log' && renderColoredJSON(log)}
+                                </div>
+
+                                {/* Server Response Payload Section */}
+                                <div style={{ display: 'flex', justifycontent: 'space-between', alignItems: 'center' }}>
+                                    <div className="doc-body-title">Response Output</div>
+                                    <span className={`status-pill ${apiStatus}`}>
+                                        {apiStatus === 'idle' && 'READY'}
+                                        {apiStatus === 'loading' && 'FETCHING...'}
+                                        {apiStatus === 'success' && 'STATUS: 200 OK'}
+                                        {apiStatus === 'error' && 'STATUS: ERROR'}
+                                    </span>
+                                </div>
+                                <div className="doc-json-box" style={{ background: '#f6f8fa' }}>
+                                    {rawResponse ? renderColoredJSON(rawResponse) : '// Response output will be rendered here after submission.'}
+                                </div>
+                            </div>
+
+                            {/* Divider and Footer matching the exact layout in user request image */}
+                            <div>
+                                <hr className="doc-divider" />
+                                <div className="doc-footer">
+                                    <div className="doc-footer-company">Afford Medical Technologies Private Limited</div>
+                                    <div className="doc-footer-address">
+                                        B 230 2nd Main Road, Sainikpuri, Hyderabad-500094, Telangana, INDIA. Phone: 91-40-27117068/27116133,
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
